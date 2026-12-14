@@ -66,7 +66,7 @@ Console.CancelKeyPress += (_, e) =>
 {
     e.Cancel = true;
     cancellation.Cancel();
-};  
+};
 
 var scanner = new FileScannerService();
 
@@ -93,29 +93,29 @@ try
 
     Console.WriteLine("\n===== TOP 20 LARGEST FILES =====");
 
-    
-var classifier = new FileClassificationService();
 
-foreach (var file in result.LargestFiles)
-{
-    var classification = classifier.Classify(file);
+    var classifier = new FileClassificationService();
 
-    Console.WriteLine("--------------------------------");
+    foreach (var file in result.LargestFiles)
+    {
+        var classification = classifier.Classify(file);
 
-    Console.WriteLine($"File: {file.FullPath}");
+        Console.WriteLine("--------------------------------");
 
-    Console.WriteLine(
-        $"Size: {file.SizeBytes / (1024d * 1024):F2} MiB");
+        Console.WriteLine($"File: {file.FullPath}");
 
-    Console.WriteLine(
-        $"Category: {classification.Category}");
+        Console.WriteLine(
+            $"Size: {file.SizeBytes / (1024d * 1024):F2} MiB");
 
-    Console.WriteLine(
-        $"Reason: {classification.Reason}");
+        Console.WriteLine(
+            $"Category: {classification.Category}");
 
-    Console.WriteLine(
-        $"Deletion allowed: {classification.CanDelete}");
-}
+        Console.WriteLine(
+            $"Reason: {classification.Reason}");
+
+        Console.WriteLine(
+            $"Deletion allowed: {classification.CanDelete}");
+    }
 
 
     Console.WriteLine("\nScan completed in read-only mode.");
