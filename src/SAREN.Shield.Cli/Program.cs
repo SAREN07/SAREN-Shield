@@ -1,4 +1,5 @@
-﻿
+﻿using SAREN.Shield.Core.Infrastructure;
+using Microsoft.Data.Sqlite;
 using SAREN.Shield.Core.Services;
 
 const double BytesPerGiB = 1024d * 1024 * 1024;
@@ -52,7 +53,7 @@ if (Environment.ExitCode != 0)
 Console.WriteLine("\n===== FILE SYSTEM SCANNER =====");
 
 Console.Write("Enter folder path to scan: ");
-var target = Console.ReadLine();
+var target = Console.ReadLine()?.Trim();
 
 if (string.IsNullOrWhiteSpace(target))
 {
@@ -68,19 +69,24 @@ Console.CancelKeyPress += (_, e) =>
     cancellation.Cancel();
 };
 
-var scanner = new FileScannerService();
+var database = new InventoryDatabase();
+var inventory = new FileInventoryService(database);
 
 Console.WriteLine("\nScanning...");
 Console.WriteLine("Press Ctrl+C to cancel.");
 
 try
 {
-    var result = scanner.Scan(
+    var (scanId, indexedFiles, result) =
+    inventory.CreateInventory(
         target,
         cancellation.Token,
         count => Console.WriteLine(
-            $"Scanned {count:N0} files...")
-    );
+            $"Scanned {count:N0} files..."));
+
+    Console.WriteLine($"\nScan ID: {scanId}");
+    Console.WriteLine($"Indexed files: {indexedFiles:N0}");
+    Console.WriteLine($"Database: {database.DatabasePath}");
 
     Console.WriteLine("\n===== SCAN RESULTS =====");
 
@@ -126,8 +132,12 @@ catch (OperationCanceledException)
 }
 catch (Exception ex) when (
     ex is IOException or UnauthorizedAccessException
-    or ArgumentException)
+    or ArgumentException or SqliteException)
 {
-    Console.Error.WriteLine($"Scan failed: {ex.Message}");
+    Console.Error.WriteLine(
+    $"Scan failed [{ex.GetType().Name}]: {ex.Message}");
+
+Console.Error.WriteLine(
+    $"Target path: '{target}'");
     Environment.ExitCode = 1;
 }

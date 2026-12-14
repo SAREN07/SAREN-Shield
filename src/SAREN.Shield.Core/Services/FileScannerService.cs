@@ -7,9 +7,10 @@ namespace SAREN.Shield.Core.Services;
 public sealed class FileScannerService
 {
     public ScanResult Scan(
-        string rootPath,
-        CancellationToken cancellationToken = default,
-        Action<long>? reportProgress = null)
+    string rootPath,
+    CancellationToken cancellationToken = default,
+    Action<long>? reportProgress = null,
+    Action<ScannedFile>? onFileDiscovered = null)
     {
         var timer = Stopwatch.StartNew();
         var result = new ScanResult();
@@ -78,6 +79,7 @@ public sealed class FileScannerService
                                 size,
                                 file.LastWriteTimeUtc
                             );
+                            onFileDiscovered?.Invoke(scannedFile);
 
                             largest.Enqueue(scannedFile, size);
 
