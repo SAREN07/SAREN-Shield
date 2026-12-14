@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SAREN.Shield.Cli/SAREN.Shield.Cli.csproj" />
+    <Project Path="src/SAREN.Shield.Core/SAREN.Shield.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SAREN.Shield.Tests/SAREN.Shield.Tests.csproj" />
+  </Folder>
+</Solution>
